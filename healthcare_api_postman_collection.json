@@ -1,0 +1,601 @@
+{
+  "info": {
+    "_postman_id": "42c382f6-b258-472d-862d-a2f605a5a1f6",
+    "name": "SecureCare Healthcare API Collection",
+    "description": "Postman collection for validating endpoints of the Secure Healthcare Booking & Treatment System backend API. Contains request structures, pre-defined body payloads, and Bearer token configurations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Patient User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Arthur Dent\",\n  \"email\": \"arthur.dent@galaxy.com\",\n  \"password\": \"patientpassword123\",\n  \"role\": \"patient\",\n  \"dateOfBirth\": \"1979-05-12\",\n  \"gender\": \"Male\",\n  \"bloodGroup\": \"O+\",\n  \"phone\": \"+1-555-0201\",\n  \"address\": \"42 Cottington Lane, London\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers a new patient with their medical card details."
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "if (responseJson.success && responseJson.token) {",
+                  "    pm.environment.set(\"token\", responseJson.token);",
+                  "    pm.collectionVariables.set(\"token\", responseJson.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@healthcare.com\",\n  \"password\": \"adminpassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates user and saves JWT token to collection variables."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Fetch details of currently authenticated user session."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctors Management",
+      "item": [
+        {
+          "name": "Get All Doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/doctors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "doctors"
+              ]
+            },
+            "description": "Retrieves the list of active doctors and specialists."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Doctor (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Gregory House\",\n  \"email\": \"greg.house@healthcare.com\",\n  \"password\": \"doctorpassword123\",\n  \"specialization\": \"Diagnostics & Nephrology\",\n  \"experience\": 18,\n  \"availability\": \"Thu 1:00 PM - 5:00 PM\",\n  \"phone\": \"+1-555-0105\",\n  \"bio\": \"Expert in complex diagnostic cases, kidney failures, and autoimmune disorders.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/doctors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "doctors"
+              ]
+            },
+            "description": "Registers a new doctor profile in the system. Requires Admin auth token."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Doctor Profile",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specialization\": \"Neurology & Diagnostics\",\n  \"experience\": 19,\n  \"availability\": \"Mon, Thu 1:00 PM - 5:00 PM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/doctors/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "doctors",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "DOCTOR_PROFILE_ID_HERE"
+                }
+              ]
+            },
+            "description": "Updates doctor profile properties. Requires Admin or Doctor self token."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Doctor Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/doctors/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "doctors",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "DOCTOR_PROFILE_ID_HERE"
+                }
+              ]
+            },
+            "description": "Removes a doctor and user record from database. Requires Admin token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Patients Management",
+      "item": [
+        {
+          "name": "Get All Patients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/patients",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "description": "Fetch all patient medical records. Requires Admin or Doctor token."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Patient Profile (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Frodo Baggins\",\n  \"email\": \"frodo.b@shire.org\",\n  \"password\": \"patientpassword123\",\n  \"dateOfBirth\": \"1968-09-22\",\n  \"gender\": \"Male\",\n  \"bloodGroup\": \"O+\",\n  \"phone\": \"+1-555-0207\",\n  \"address\": \"Bag End, Hobbiton\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/patients",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "description": "Creates a patient record manually. Requires Admin token."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Patient Profile",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bloodGroup\": \"AB+\",\n  \"phone\": \"+1-555-9999\",\n  \"address\": \"The Shire\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/patients/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "patients",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "PATIENT_PROFILE_ID_HERE"
+                }
+              ]
+            },
+            "description": "Modifies profile variables. Requires Admin, Doctor or Patient self token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Get Appointments Schedule",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "appointments"
+              ]
+            },
+            "description": "Fetches schedule based on role authorization rules."
+          },
+          "response": []
+        },
+        {
+          "name": "Book Appointment (Patient)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-07-10\",\n  \"timeSlot\": \"10:00 AM - 10:30 AM\",\n  \"reason\": \"Regular dental cleaning and checks.\",\n  \"doctorId\": \"DOCTOR_PROFILE_ID_HERE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "appointments"
+              ]
+            },
+            "description": "Submits a new pending appointment request. Requires Patient token."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Appointment (Confirm/Assign)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\",\n  \"doctorId\": \"DOCTOR_PROFILE_ID_HERE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/appointments/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "appointments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "APPOINTMENT_ID_HERE"
+                }
+              ]
+            },
+            "description": "Confirms status and assigns doctor, launching treatment cycle. Requires Admin/Doctor token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Treatments",
+      "item": [
+        {
+          "name": "Get Treatments List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/treatments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "treatments"
+              ]
+            },
+            "description": "Fetch active treatment cycle directories. Requires Patient, Doctor or Admin token."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Treatment Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/treatments/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "treatments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TREATMENT_ID_HERE"
+                }
+              ]
+            },
+            "description": "Retrieve comprehensive treatment records, prescriptions, and checkups."
+          },
+          "response": []
+        },
+        {
+          "name": "Log Physical Checkup (Doctor Only)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weight\": \"76 kg\",\n  \"bloodPressure\": \"118/75\",\n  \"temperature\": \"98.6 F\",\n  \"pulse\": \"70 bpm\",\n  \"symptoms\": \"Patient reports muscle recovery improvement.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/treatments/:id/checkup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "treatments",
+                ":id",
+                "checkup"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TREATMENT_ID_HERE"
+                }
+              ]
+            },
+            "description": "Pushes new physical assessment metrics into treatment cycle. Requires Doctor token."
+          },
+          "response": []
+        },
+        {
+          "name": "Log Consultation Visit & Notes",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnosis\": \"Muscle fatigue recovery\",\n  \"notes\": \"Prescribed mild exercises, follow-up scheduled in two weeks.\",\n  \"nextFollowUpDate\": \"2026-07-24\",\n  \"status\": \"under-observation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/treatments/:id/visit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "treatments",
+                ":id",
+                "visit"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TREATMENT_ID_HERE"
+                }
+              ]
+            },
+            "description": "Saves doctor notes, schedules follow-up checkup dates, and updates treatment status."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Prescription Medication",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicationName\": \"Amoxicillin 500mg\",\n  \"dosage\": \"1 Capsule\",\n  \"frequency\": \"Three times a day\",\n  \"duration\": \"7 days\",\n  \"instructions\": \"Take after meals with water\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/treatments/:id/prescription",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "treatments",
+                ":id",
+                "prescription"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TREATMENT_ID_HERE"
+                }
+              ]
+            },
+            "description": "Appends a new medication entry. Triggers patient medication dosage reminders."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard Statistics",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "stats"
+              ]
+            },
+            "description": "Fetch dashboard metrics tailored to the role of the logged-in session token."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

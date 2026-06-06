@@ -1,0 +1,620 @@
+{
+	"info": {
+		"_postman_id": "776ee0d1-5ddf-44eb-a2fe-587da5511567",
+		"name": "AuraCare Healthcare System API",
+		"description": "API collection for testing AuraCare secure healthcare scheduling and treatment system. Features automated JWT authorization extraction upon successful login.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Register Patient",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Arthur Dent\",\n  \"email\": \"arthur.dent@galaxy.com\",\n  \"password\": \"patientpassword123\",\n  \"role\": \"patient\",\n  \"dateOfBirth\": \"1985-05-12\",\n  \"gender\": \"Male\",\n  \"bloodGroup\": \"O+\",\n  \"phone\": \"+1-555-0201\",\n  \"address\": \"42 Cottington Lane, London\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login User (Patient/Doctor/Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.success && jsonData.token) {",
+									"    pm.environment.set(\"jwt_token\", jsonData.token);",
+									"    console.log(\"Saved JWT token automatically to environment!\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@healthcare.com\",\n  \"password\": \"adminpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Authenticated Profile (Me)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Doctors Management",
+			"item": [
+				{
+					"name": "Get All Doctors",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctors",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Doctor (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Dr. Jane Foster\",\n  \"email\": \"jane.foster@healthcare.com\",\n  \"password\": \"doctorpassword123\",\n  \"specialization\": \"Endocrinology\",\n  \"experience\": 10,\n  \"availability\": \"Mon-Thu 10:00 AM - 4:00 PM\",\n  \"phone\": \"+1-555-9876\",\n  \"bio\": \"Specialist in thyroid health and diabetic management.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctors",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Doctor Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"specialization\": \"Endocrinology & Diabetology\",\n  \"experience\": 11,\n  \"availability\": \"Mon-Thu 9:00 AM - 5:00 PM\",\n  \"phone\": \"+1-555-9999\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctors/REPLACE_WITH_DOCTOR_ID",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctors",
+								"REPLACE_WITH_DOCTOR_ID"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Doctor (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctors/REPLACE_WITH_DOCTOR_ID",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctors",
+								"REPLACE_WITH_DOCTOR_ID"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Patients Management",
+			"item": [
+				{
+					"name": "Get All Patients (Admin/Doctor)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patients",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patients"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Patient Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"+1-555-9999\",\n  \"address\": \"New Street 77, Metropolis\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/patients/REPLACE_WITH_PATIENT_ID",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patients",
+								"REPLACE_WITH_PATIENT_ID"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Appointments Booking",
+			"item": [
+				{
+					"name": "Book Appointment (Patient)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"date\": \"2026-06-12\",\n  \"timeSlot\": \"10:00 AM - 10:30 AM\",\n  \"reason\": \"Feeling feverish and dry cough for three days.\",\n  \"doctorId\": \"REPLACE_WITH_DOCTOR_ID\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/appointments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"appointments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Appointments Feed",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/appointments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"appointments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Approve/Reject Appointment (Admin/Doctor)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"confirmed\",\n  \"doctorId\": \"REPLACE_WITH_DOCTOR_ID\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/appointments/REPLACE_WITH_APPOINTMENT_ID",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"appointments",
+								"REPLACE_WITH_APPOINTMENT_ID"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Clinical Treatment Tracking",
+			"item": [
+				{
+					"name": "Get Supervision Files",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/treatments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"treatments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Log Checkup Vitals",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"weight\": \"72 kg\",\n  \"bloodPressure\": \"118/80\",\n  \"temperature\": \"98.6 F\",\n  \"pulse\": \"74 bpm\",\n  \"symptoms\": \"Headaches decreased, slight neck stiffness\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/treatments/REPLACE_WITH_TREATMENT_ID/checkup",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"treatments",
+								"REPLACE_WITH_TREATMENT_ID",
+								"checkup"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Record Visit Diagnosis",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"diagnosis\": \"Common Cold & Mild Migraine\",\n  \"notes\": \"Recommended hydration, dark room rest for migraine, and warm inhalation.\",\n  \"nextFollowUpDate\": \"2026-06-25\",\n  \"status\": \"under-observation\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/treatments/REPLACE_WITH_TREATMENT_ID/visit",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"treatments",
+								"REPLACE_WITH_TREATMENT_ID",
+								"visit"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Issue Drug Prescription",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"medicationName\": \"Ibuprofen 400mg\",\n  \"dosage\": \"1 Tablet\",\n  \"frequency\": \"Twice a day\",\n  \"duration\": \"5 days\",\n  \"instructions\": \"Take after meals only as needed\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/treatments/REPLACE_WITH_TREATMENT_ID/prescription",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"treatments",
+								"REPLACE_WITH_TREATMENT_ID",
+								"prescription"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Dashboard Stats",
+			"item": [
+				{
+					"name": "Get Dashboard Widget Stats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"dashboard",
+								"stats"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000/api",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
